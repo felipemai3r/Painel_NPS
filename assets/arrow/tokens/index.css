@@ -1,0 +1,17 @@
+/* ============================================================
+   Arrow DS — DNA (tokens) · agregador
+   Materializado dos Fundamentos (apps/arrow-docs/fundamentos/*).
+   Hierarquia: Fundamentos → Tokens → Componentes.
+   Entra no @arrow/components-vue/style.css; componentes consomem
+   APENAS os tokens semânticos daqui (nunca hex/primitivo solto,
+   nunca o token do vendor legado @me/ui-vue3).
+   Plano: apps/arrow-docs/docs/PLANO-DNA-TOKENS.md
+   ============================================================ */
+@import './color.css';
+@import './typography.css';
+@import './spacing.css';
+@import './shape.css';
+@import './elevation.css';
+@import './motion.css';
+@import './grid.css';
+@import './iconography.css';

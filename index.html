@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Painel NPS Geral da Effecti: diagnóstico por cliente com causas, Jira, status no SenseData e ações.">
+<title>Painel NPS Geral</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23081128%22/%3E%3Cpath d=%22M6 12h12M13 7l5 5-5 5%22 stroke=%22%23A7EAFB%22 stroke-width=%222.2%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<script>
+  /* Tema antes da pintura: escolha salva ou preferência do sistema. */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('painel-nps.tema'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/arrow/arrow-style.css">
+<link rel="stylesheet" href="assets/painel.css">
+<script src="config.js"></script>
+<script src="assets/painel.js" defer></script>
+</head>
+<body>
+
+<!-- Ícones (traço 1.8, currentColor; nomes do acervo Arrow) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-book-01" viewBox="0 0 24 24"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+  <symbol id="i-download-01" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-file-down-01" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></symbol>
+  <symbol id="i-refresh-01" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></symbol>
+  <symbol id="i-moon-01" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun-02" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-logout-01" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-x-01" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-search-01" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="i-link-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-sort-vertical-01" viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+  <symbol id="i-information-circle-contained" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-inbox-01" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></symbol>
+  <symbol id="i-lock-01" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-message-chat-01" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-bar-chart-01" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol>
+</svg>
+
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ================= Tela de acesso ================= -->
+<section class="gate" id="gate" hidden aria-labelledby="gate-titulo">
+  <div class="gate__card" id="gate-card">
+    <div class="gate__marca"><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg>Effecti · Painel NPS Geral</div>
+    <div>
+      <h1 class="gate__titulo" id="gate-titulo">Acesso ao painel</h1>
+      <p class="gate__texto">Informe o token de acesso para ver o diagnóstico por cliente.</p>
+    </div>
+    <div class="alerta" id="gate-erro" role="alert" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-alert-circle"/></svg>
+      <div id="gate-erro-txt"></div>
+    </div>
+    <form class="gate__form" id="gate-form" novalidate>
+      <input type="text" name="username" value="painel-nps" autocomplete="username" hidden aria-hidden="true" tabindex="-1">
+      <div class="arrow-input" id="gate-campo">
+        <label class="arrow-label" for="gate-token">Token de acesso</label>
+        <div class="arrow-input__field">
+          <svg class="ic arrow-input__icon" aria-hidden="true"><use href="#i-lock-01"/></svg>
+          <input class="arrow-input__control arrow-input__control--icon" id="gate-token" name="token" type="password"
+                 autocomplete="current-password" spellcheck="false" required aria-describedby="gate-dica">
+        </div>
+        <p class="arrow-input__error" id="gate-dica" hidden></p>
+      </div>
+      <button class="arrow-btn arrow-btn--block" id="gate-entrar" type="submit" data-variant="primary" data-tone="accent" data-size="lg">
+        <span class="arrow-btn__label">Entrar</span>
+      </button>
+      <a class="arrow-btn arrow-btn--block" href="?demo=1" data-variant="ghost" data-tone="accent" data-size="md">Ver demonstração</a>
+    </form>
+    <p class="gate__nota">O token fica salvo só neste navegador. Use “Sair” para apagá-lo.</p>
+  </div>
+</section>
+
+<!-- ================= Aplicação ================= -->
+<div id="app" hidden>
+  <header class="hdr">
+    <div class="container hdr__inner">
+      <div class="hdr__marca">
+        <span class="hdr__logo" aria-hidden="true"><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+        <div>
+          <p class="hdr__eyebrow">Effecti · Painel NPS Geral</p>
+          <h1 class="hdr__titulo">Diagnóstico por Cliente — NPS, Causas e Ações</h1>
+          <p class="hdr__meta" id="hdr-fontes">Carregando fontes…</p>
+        </div>
+      </div>
+      <div class="hdr__acoes">
+        <span class="hdr__pill" id="pill-demo" hidden title="Dados da base de migração, sem conexão com a API">Modo demonstração</span>
+        <button class="arrow-btn hbtn" id="btn-legenda" type="button" data-variant="secondary" data-tone="neutral" data-size="sm" aria-haspopup="dialog">
+          <svg class="ic" aria-hidden="true"><use href="#i-book-01"/></svg><span class="hbtn__txt">Legenda</span>
+        </button>
+        <button class="arrow-btn hbtn" id="btn-csv" type="button" data-variant="secondary" data-tone="neutral" data-size="sm">
+          <svg class="ic" aria-hidden="true"><use href="#i-download-01"/></svg><span class="hbtn__txt">Exportar CSV</span>
+        </button>
+        <button class="arrow-btn hbtn" id="btn-imprimir" type="button" data-variant="secondary" data-tone="neutral" data-size="sm">
+          <svg class="ic" aria-hidden="true"><use href="#i-file-down-01"/></svg><span class="hbtn__txt">Imprimir / PDF</span>
+        </button>
+        <button class="arrow-iconbtn hbtn" id="btn-recarregar" type="button" data-variant="secondary" data-tone="neutral" data-size="sm" aria-label="Recarregar dados" title="Recarregar dados">
+          <svg class="ic" aria-hidden="true"><use href="#i-refresh-01"/></svg>
+        </button>
+        <button class="arrow-iconbtn hbtn" id="btn-tema" type="button" data-variant="secondary" data-tone="neutral" data-size="sm" aria-label="Ativar tema escuro" title="Alternar tema">
+          <svg class="ic" aria-hidden="true"><use href="#i-moon-01"/></svg>
+        </button>
+        <button class="arrow-btn hbtn" id="btn-sair" type="button" data-variant="secondary" data-tone="neutral" data-size="sm" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-logout-01"/></svg><span class="hbtn__txt">Sair</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filtros -->
+  <div class="filtros" id="filtros" hidden>
+    <div class="container filtros__inner">
+      <div class="filtros__linha">
+        <fieldset class="f-periodo">
+          <legend class="f-rotulo">Período</legend>
+          <input class="ctl num" type="date" id="f-de" aria-label="Data inicial">
+          <span class="f-sep">até</span>
+          <input class="ctl num" type="date" id="f-ate" aria-label="Data final">
+        </fieldset>
+        <div class="chips" id="f-meses" role="group" aria-label="Atalhos de mês"></div>
+      </div>
+      <div class="filtros__linha">
+        <span class="f-rotulo" id="f-cat-rot">Categoria NPS</span>
+        <div class="seg" id="f-cat" role="group" aria-labelledby="f-cat-rot">
+          <button class="seg__btn" type="button" data-cat="detrator" aria-pressed="false" title="Notas 0 a 6"><span class="seg__dot" aria-hidden="true"></span>Detratores</button>
+          <button class="seg__btn" type="button" data-cat="neutro" aria-pressed="false" title="Notas 7 e 8"><span class="seg__dot" aria-hidden="true"></span>Neutros</button>
+          <button class="seg__btn" type="button" data-cat="promotor" aria-pressed="false" title="Notas 9 e 10"><span class="seg__dot" aria-hidden="true"></span>Promotores</button>
+          <button class="seg__btn" type="button" data-cat="todos" aria-pressed="false" title="Notas 0 a 10">Todos</button>
+        </div>
+        <span class="f-dica" id="f-cat-dica">Padrão: detratores + neutros</span>
+        <span class="f-espaco"></span>
+        <button class="arrow-btn f-mais" id="f-mais" type="button" data-variant="secondary" data-tone="neutral" data-size="sm" aria-expanded="false" aria-controls="f-avancados">
+          <svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg>Mais filtros <span class="f-mais__n" id="f-mais-n" hidden></span>
+        </button>
+        <button class="arrow-btn" id="f-limpar" type="button" data-variant="ghost" data-tone="accent" data-size="sm" title="Volta para o período completo dos dados e limpa os demais filtros">
+          <svg class="ic" aria-hidden="true"><use href="#i-x-01"/></svg>Limpar
+        </button>
+      </div>
+      <div class="filtros__avancados" id="f-avancados">
+        <label class="campo campo--busca">
+          <span class="campo__rot">Busca</span>
+          <span class="busca">
+            <svg class="ic ic--sm" aria-hidden="true"><use href="#i-search-01"/></svg>
+            <input class="ctl" type="search" id="f-busca" placeholder="Cliente, código, comentário ou card" autocomplete="off">
+          </span>
+        </label>
+        <label class="campo"><span class="campo__rot">Categoria de motivo</span><select class="ctl" id="f-categoria"></select></label>
+        <label class="campo"><span class="campo__rot">Status SenseData</span><select class="ctl" id="f-status"></select></label>
+        <label class="campo"><span class="campo__rot">CS responsável</span><select class="ctl" id="f-cs"></select></label>
+        <label class="campo"><span class="campo__rot">Tipo de cliente</span><select class="ctl" id="f-tipo"></select></label>
+        <label class="campo"><span class="campo__rot">Plano</span><select class="ctl" id="f-plano"></select></label>
+        <label class="campo"><span class="campo__rot">Jira</span><select class="ctl" id="f-jira"></select></label>
+      </div>
+    </div>
+  </div>
+
+  <main id="conteudo" class="container" tabindex="-1">
+    <p class="so-impressao" id="impressao-resumo"></p>
+
+    <div id="estado" role="status" aria-live="polite"></div>
+
+    <div id="painel" hidden>
+      <div class="alerta alerta--info aviso-periodo" id="aviso-periodo" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-information-circle-contained"/></svg>
+        <div id="aviso-periodo-txt"></div>
+      </div>
+
+      <!-- Faixa de totais -->
+      <section class="totais" aria-labelledby="t-totais">
+        <h2 class="sr-only" id="t-totais">Totais do recorte filtrado</h2>
+        <div class="totais__linha">
+          <p class="exibindo" id="exibindo" aria-live="polite"></p>
+          <p class="resumo-filtro" id="resumo-filtro"></p>
+        </div>
+        <div class="kpis">
+          <div class="kpi kpi--hero">
+            <span class="kpi__rot">Casos</span>
+            <span class="kpi__valor" id="k-casos">—</span>
+            <span class="kpi__sub" id="k-casos-sub"></span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__rot">Nota média</span>
+            <span class="kpi__valor" id="k-nota">—</span>
+            <span class="kpi__sub" id="k-nota-sub">escala de 0 a 10</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__rot">MRR em risco</span>
+            <span class="kpi__valor" id="k-mrr">—</span>
+            <span class="kpi__sub">soma das mensalidades do recorte</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__rot">Com card no Jira</span>
+            <span class="kpi__valor" id="k-jira">—</span>
+            <span class="kpi__sub" id="k-jira-sub"></span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__rot">Agente × CS</span>
+            <span class="kpi__valor" id="k-agente-cs">—</span>
+            <span class="kpi__sub" id="k-agente-cs-sub"></span>
+          </div>
+          <div class="kpi kpi--largo">
+            <span class="kpi__rot">Status no SenseData</span>
+            <div class="pilha" id="k-status-pilha" role="img" aria-label=""></div>
+            <ul class="legenda-st" id="k-status-leg" aria-label="Filtrar por status do SenseData"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evolução no período -->
+      <section class="secao" id="secao-evolucao" aria-labelledby="t-evo">
+        <div class="secao__cab">
+          <div>
+            <p class="secao__eyebrow"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>Evolução</p>
+            <h2 class="secao__titulo" id="t-evo">NPS ao longo do período</h2>
+            <p class="secao__sub" id="gr-sub"></p>
+          </div>
+          <div class="secao__ferr">
+            <div class="seg" id="gr-agrupar" role="group" aria-label="Agrupar os gráficos por">
+              <button class="seg__btn" type="button" data-agrupar="semana" aria-pressed="false">Semana</button>
+              <button class="seg__btn" type="button" data-agrupar="mes" aria-pressed="true">Mês</button>
+            </div>
+            <button type="button" class="arrow-btn" id="gr-ver-tabela" data-variant="ghost" data-tone="accent" data-size="sm" aria-expanded="false" aria-controls="gr-tabela">Ver em tabela</button>
+          </div>
+        </div>
+        <div class="graficos" id="graficos">
+          <div class="painel viz-card">
+            <h3 class="painel__titulo">Respostas</h3>
+            <ul class="viz__leg" id="gr-leg"></ul>
+            <div class="viz-box" id="gr-respostas"></div>
+          </div>
+          <div class="painel viz-card">
+            <h3 class="painel__titulo">NPS</h3>
+            <p class="painel__sub">% promotores − % detratores, de −100 a +100</p>
+            <div class="viz-box" id="gr-nps"></div>
+          </div>
+          <div class="painel viz-card">
+            <h3 class="painel__titulo">MRR em risco</h3>
+            <p class="painel__sub">Mensalidade de detratores e neutros (Lite/Starter não entram)</p>
+            <div class="viz-box" id="gr-mrr"></div>
+          </div>
+        </div>
+        <div class="viz__tabela-wrap" id="gr-tabela" hidden></div>
+      </section>
+
+      <!-- Seção 1 -->
+      <section class="secao" id="secao-diagnostico" aria-labelledby="t-s1">
+        <div class="secao__cab">
+          <div>
+            <p class="secao__eyebrow"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>Seção 1</p>
+            <h2 class="secao__titulo" id="t-s1">Diagnóstico completo por cliente</h2>
+            <p class="secao__sub">Comentário da pesquisa × acompanhamento no Slack × Jira × SenseData — o motivo final e a ação de cada caso.</p>
+          </div>
+          <div class="secao__ferr">
+            <label class="arrow-switch" data-size="sm">
+              <input class="arrow-switch__input" type="checkbox" role="switch" id="sw-textos">
+              <span class="arrow-switch__track" aria-hidden="true"><span class="arrow-switch__thumb"></span></span>
+              <span class="arrow-switch__label">Textos completos</span>
+            </label>
+          </div>
+        </div>
+        <div class="tabela-card">
+          <div class="top-scroll" id="top-scroll" aria-hidden="true"><div id="top-scroll-inner"></div></div>
+          <div class="tabela-scroll" id="tabela-scroll" tabindex="0" role="region" aria-labelledby="t-s1" aria-describedby="tabela-dica">
+            <table class="tabela" id="tabela">
+              <caption class="sr-only">Casos de NPS filtrados. Use os botões do cabeçalho para ordenar.</caption>
+              <thead id="tabela-cab"></thead>
+              <tbody id="tabela-corpo"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="tabela-vazia" hidden>
+            <svg class="ic ic--lg" aria-hidden="true"><use href="#i-inbox-01"/></svg>
+            <p class="vazio__titulo">Nenhum caso com esses filtros.</p>
+            <p>Amplie o período, troque a categoria NPS ou use “Limpar”.</p>
+          </div>
+        </div>
+        <p class="sr-only" id="tabela-dica">A tabela rola na horizontal. As duas primeiras colunas ficam fixas.</p>
+      </section>
+
+      <!-- Motivos do SenseData (2º nível) -->
+      <section class="secao" id="secao-motivos" aria-labelledby="t-mot">
+        <div class="secao__cab">
+          <div>
+            <p class="secao__eyebrow"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>Segundo nível</p>
+            <h2 class="secao__titulo" id="t-mot">Motivos do SenseData</h2>
+            <p class="secao__sub">Os mesmos motivos que o CS marca no playbook NPS, escolhidos pelo agente a partir da causa apurada. Compare com a categoria de causa raiz e com a tag do CS.</p>
+          </div>
+        </div>
+        <div id="motivos"></div>
+      </section>
+
+      <footer class="rodape">
+        <p id="rodape-regras"></p>
+        <p>Detrator 0–6 · neutro 7–8 · promotor 9–10. Os totais valem só para o recorte filtrado; o MRR em risco é a soma das mensalidades dos casos exibidos. Regras completas na <button type="button" id="rodape-legenda">Legenda</button>.</p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<!-- ================= Legenda ================= -->
+<dialog class="dialogo" id="legenda" aria-labelledby="lg-titulo">
+  <div class="dialogo__cab">
+    <h2 class="dialogo__titulo" id="lg-titulo">Legenda do painel</h2>
+    <button class="arrow-btn" id="lg-alternar" type="button" data-variant="ghost" data-tone="accent" data-size="sm">Abrir todas</button>
+    <button class="arrow-iconbtn" id="lg-fechar" type="button" data-variant="ghost" data-tone="neutral" data-size="sm" aria-label="Fechar legenda">
+      <svg class="ic" aria-hidden="true"><use href="#i-x-01"/></svg>
+    </button>
+  </div>
+  <div class="dialogo__corpo">
+    <p class="lg-asof" id="lg-asof"></p>
+
+    <details class="lg-sec" open>
+      <summary>Categoria NPS e filtros<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="error" data-size="sm" data-shape="pill" data-variant="soft">Detrator</span></span><span>Notas 0 a 6.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="warning" data-size="sm" data-shape="pill" data-variant="soft">Neutro</span></span><span>Notas 7 e 8.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="success" data-size="sm" data-shape="pill" data-variant="soft">Promotor</span></span><span>Notas 9 e 10.</span></div>
+        <div class="lg-row"><b>Padrão</b><span>Sem botão ativo, a tela mostra detratores e neutros. “Todos” inclui os promotores. Clicar de novo no botão ativo volta ao padrão.</span></div>
+        <div class="lg-row"><b>Visão inicial</b><span>Abre no mês corrente (do dia 1 até hoje). Se o mês ainda não tem casos, mostra o último mês com dados.</span></div>
+        <div class="lg-row"><b>Limpar</b><span>Volta para o período completo dos dados e desfaz os demais filtros.</span></div>
+        <div class="lg-row"><b>Faixa de totais</b><span>Casos, nota média (uma casa decimal), MRR em risco (soma das mensalidades) e casos com card no Jira valem só para o recorte filtrado. “Exibindo X de Y” compara com todos os casos carregados.</span></div>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Planos que não entram<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><b>Regra</b><span id="lg-regra-planos">O plano é excluído se o nome contém “antigo”, ou contém “lite” e também “anual” ou “semestral”.</span></div>
+        <div class="lg-row"><b>Efeito</b><span id="lg-excluidos">Esses casos não aparecem na tela nem entram nas contas.</span></div>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Jira: card, status e relação com a nota<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><b>Card</b><span>Chamado INC/PROD ligado ao cliente pelo código no bloco “Dados do Cliente” da descrição. O número abre o card no Jira.</span></div>
+        <div class="lg-row"><b>Status do card</b><span>Lido do Jira pelo n8n na última sincronização (data no topo). “Sem status” = card ainda não sincronizado.</span></div>
+        <div class="lg-row"><b>Tickets associados</b><span>Quantos tickets apontam para o card. Em vermelho a partir de 50: indica incidente sistêmico, não caso isolado.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="accent" data-size="sm" data-shape="tag" data-variant="soft">Tem relação</span></span><span>O motivo da nota é o mesmo problema registrado no card.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="neutral" data-size="sm" data-shape="tag" data-variant="soft">Não tem relação</span></span><span>Não há card para cruzar, ou o card trata de outro problema.</span></div>
+        <p class="lg-nota">A relação é avaliada para detratores e neutros. “—” = não avaliado.</p>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Causa raiz<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="success" data-size="sm" data-shape="tag" data-variant="soft">Efetiva</span></span><span>Chamado concluído com correção aplicada.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="warning" data-size="sm" data-shape="tag" data-variant="soft">Parcial</span></span><span>Chamado aberto, sem correção necessária ou causa comercial.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="neutral" data-size="sm" data-shape="tag" data-variant="soft">Não identificado</span></span><span>Sem chamado, contato ou causa clara.</span></div>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Status no SenseData<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="warning" data-size="sm" data-shape="pill" data-variant="soft">A tratar</span></span><span>Ainda sem contato registrado; o CS precisa agir.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="accent" data-size="sm" data-shape="pill" data-variant="soft">Em andamento</span></span><span>CS em contato com o cliente.</span></div>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="success" data-size="sm" data-shape="pill" data-variant="soft">Concluído</span></span><span>Caso encerrado.</span></div>
+        <div class="lg-row"><span class="muted">Sem atividade</span><span>Nenhum playbook NPS no SenseData para o caso.</span></div>
+        <div class="lg-row"><span class="muted">Não se aplica</span><span>Promotor: não tem tratativa do CS no SenseData, por isso fica fora da distribuição por status.</span></div>
+        <p class="lg-nota">Status, datas de início/fim e responsável vêm dos playbooks NPS do SenseData e nunca são sobrescritos pelo agente. O CS trata o caso no SenseData, não nesta página.</p>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Categorias de motivo<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <p class="lg-nota">Grupos de causa raiz. O agente escolhe um motivo do SenseData (a mesma lista do CS) e a categoria é o grupo desse motivo. Quando nenhum motivo serve, ele sugere um novo.</p>
+        <div class="lg-row"><span><span class="arrow-badge" data-tone="warning" data-size="sm" data-shape="pill" data-variant="outline">sugerido</span></span><span>Motivo proposto pelo agente que ainda depende de aprovação humana (aba motivos) e de cadastro no SenseData.</span></div>
+        <div id="lg-categorias"></div>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Motivos do SenseData e Agente × CS<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><b>Motivo (SenseData)</b><span>Item da lista fixa do campo “Categoria” da atividade “Motivo da nota” do playbook NPS. O agente escolhe o que descreve a causa apurada; costuma ficar no grupo da categoria, mas pode divergir dela.</span></div>
+        <div class="lg-row"><b>Tag do CS</b><span>O que o CS marcou na atividade “Motivo da nota”. É a opinião do CS; o agente confere com as anotações e pode discordar.</span></div>
+        <div class="lg-row"><span class="conc conc--sim"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-check-circle"/></svg>concorda</span><span>O motivo do agente bate com alguma tag do CS.</span></div>
+        <div class="lg-row"><span class="conc conc--nao"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-alert-circle"/></svg>diverge</span><span>São diferentes. Não quer dizer erro do agente: confira a evidência.</span></div>
+        <div class="lg-row"><b>Agente × CS</b><span>Percentual de casos em que o motivo do agente bate com a tag do CS, só entre os casos que têm os dois preenchidos. “—” quando nenhum tem.</span></div>
+        <div class="lg-row"><b>Grupo</b><span>Categoria de causa raiz esperada para o motivo (aparece abaixo do nome no ranking).</span></div>
+      </div>
+    </details>
+
+    <details class="lg-sec">
+      <summary>Origem, confiança e fontes<svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="lg-in">
+        <div class="lg-row"><b>Painel antigo</b><span>Diagnóstico trazido do painel anterior, feito à mão antes do agente. Esses casos não têm tipo de cliente, CS, respondente, link do Slack nem as atividades do SenseData.</span></div>
+        <div class="lg-row"><b>Detalhes</b><span>Clique no nome do cliente para abrir a tratativa do CS (playbook e atividades do SenseData), o diagnóstico completo, os cards do Jira e os tickets do Movidesk.</span></div>
+        <div class="lg-row"><b>Agente</b><span>Diagnóstico do agente de IA, que lê em cascata: thread do Slack → playbooks do SenseData → Jira → Movidesk, e para quando tem confiança suficiente.</span></div>
+        <div class="lg-row"><b>Confiança</b><span>De 0 a 100%. Abaixo de 70% aparece destacada: vale conferir a evidência.</span></div>
+        <div class="lg-row"><b>Promotores</b><span>Notas 9–10 sem comentário negativo não passam pelo agente e recebem “Nenhuma ação pendente — comentário positivo registrado”.</span></div>
+        <div class="lg-row"><b>Ver no Slack</b><span>Abre a mensagem da pesquisa no #pesquisa-satisfacao, com a thread de acompanhamento.</span></div>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+</body>
+</html>

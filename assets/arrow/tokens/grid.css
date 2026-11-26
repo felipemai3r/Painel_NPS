@@ -1,0 +1,57 @@
+/* ============================================================
+   Arrow DS — Dimensão 07 Grade e Layout (DNA materializado)
+   Fonte: apps/arrow-docs/fundamentos/07-grid.md (verbatim).
+   Desktop-first (baseline lg 1200px). 12 colunas; gutter 20px,
+   margin 40px no padrão. Densidade é opt-in, nunca padrão.
+   ============================================================ */
+:root {
+  /* Colunas (primitivos) */
+  --grid-columns-base:       12;
+  --grid-columns-simplified: 4;
+
+  /* Gutters (primitivos) */
+  --grid-gutter-xl: 24px;
+  --grid-gutter-lg: 20px;
+  --grid-gutter-md: 16px;
+  --grid-gutter-sm: 12px;
+
+  /* Margins (primitivos) */
+  --grid-margin-xl: 48px;
+  --grid-margin-lg: 40px;
+  --grid-margin-md: 32px;
+  --grid-margin-sm: 24px;
+  --grid-margin-xs: 16px;
+
+  /* Breakpoints */
+  --grid-breakpoint-xl: 1440px;
+  --grid-breakpoint-lg: 1200px;  /* baseline */
+  --grid-breakpoint-md: 900px;
+  --grid-breakpoint-sm: 600px;
+  --grid-breakpoint-xs: 0px;
+
+  /* Semânticos — Containers */
+  --grid-container-wide:    1440px;
+  --grid-container-content: 1200px;  /* mais usado */
+  --grid-container-text:    720px;
+  --grid-container-narrow:  480px;
+
+  /* Semânticos — Colunas */
+  --grid-columns-full:      12;
+  --grid-columns-primary:   8;
+  --grid-columns-secondary: 4;
+  --grid-columns-half:      6;
+  --grid-columns-third:     4;
+  --grid-columns-quarter:   3;
+
+  /* Semânticos — Gutters */
+  --grid-gutter-default:     20px;  /* padrão universal */
+  --grid-gutter-comfortable: 24px;
+  --grid-gutter-compact:     16px;
+  --grid-gutter-dense:       12px;
+
+  /* Semânticos — Margins */
+  --grid-margin-default:     40px;  /* padrão universal desktop */
+  --grid-margin-comfortable: 48px;
+  --grid-margin-compact:     32px;
+  --grid-margin-minimal:     24px;
+}

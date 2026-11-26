@@ -1,0 +1,70 @@
+/* ============================================================
+   Arrow DS — Dimensão 05 Elevação (DNA materializado)
+   Fonte: apps/arrow-docs/fundamentos/05-elevation.md (verbatim).
+   Sombra sempre derivada do Midnight #081128 (nunca preto puro).
+   Pressed afunda (shadow-0). Z-index semântico — sem número mágico.
+
+   Dark mode: a doc especifica via tabela (sombra perde eficácia →
+   complementar com variação de surface; modal usa shadow-4 + borda).
+   Não materializado como override de variável nesta v1 — aplicar no
+   componente quando precisar; ver fundamento 05.
+   ============================================================ */
+:root {
+  --shadow-color-base: 8, 17, 40; /* #081128 RGB — Midnight Neutral 900 */
+
+  /* Primitivos (camada dupla; blur dobra a cada nível) */
+  --shadow-0: none;
+  --shadow-1: 0px 1px 2px rgba(8,17,40,0.06);
+  --shadow-2: 0px 2px 4px rgba(8,17,40,0.08), 0px 1px 2px rgba(8,17,40,0.04);
+  --shadow-3: 0px 4px 8px rgba(8,17,40,0.10), 0px 2px 4px rgba(8,17,40,0.06);
+  --shadow-4: 0px 8px 16px rgba(8,17,40,0.12), 0px 4px 8px rgba(8,17,40,0.08);
+  --shadow-5: 0px 16px 32px rgba(8,17,40,0.16), 0px 8px 16px rgba(8,17,40,0.10);
+
+  /* elevation.surface — elementos estáticos */
+  --elevation-surface-flat: var(--shadow-0);
+  --elevation-surface-sm:   var(--shadow-1);
+  --elevation-surface-md:   var(--shadow-2);
+
+  /* elevation.interactive — respondem ao toque (pressed afunda) */
+  --elevation-interactive-resting: var(--shadow-1);
+  --elevation-interactive-hover:   var(--shadow-3);
+  --elevation-interactive-pressed: var(--shadow-0);
+
+  /* elevation.overlay — flutuam acima da página */
+  --elevation-overlay-dropdown: var(--shadow-3);
+  --elevation-overlay-popover:  var(--shadow-4);
+  --elevation-overlay-modal:    var(--shadow-5);
+  --elevation-overlay-drawer:   var(--shadow-5);
+
+  /* elevation.sticky — persistentes no scroll */
+  --elevation-sticky-header: var(--shadow-2);
+  --elevation-sticky-fab:    var(--shadow-4);
+  --elevation-sticky-toast:  var(--shadow-4);
+
+  /* Z-index semântico (fim dos números mágicos) */
+  --z-base:     0;
+  --z-raised:   10;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-popover:  300;
+  --z-backdrop: 400;
+  --z-modal:    500;
+  --z-toast:    600;
+}
+
+/* ---------- Dark mode ----------
+   Fund. 05: no escuro a sombra perde eficácia física → mantém a sombra
+   com OPACIDADE REDUZIDA. O doc dá o número concreto ("shadow-1 com
+   opacidade reduzida em 30%") e exemplifica 3 níveis; aplicamos os
+   mesmos -30% à escala primitiva inteira (propaga pros semânticos, que
+   são aliases). O z-index não muda no dark.
+   Nota: o "+ borda border.default" do modal no dark é responsabilidade
+   do COMPONENTE (modal), não um override de token. */
+.dark,
+[data-theme="dark"] {
+  --shadow-1: 0px 1px 2px rgba(8,17,40,0.04);
+  --shadow-2: 0px 2px 4px rgba(8,17,40,0.06), 0px 1px 2px rgba(8,17,40,0.03);
+  --shadow-3: 0px 4px 8px rgba(8,17,40,0.07), 0px 2px 4px rgba(8,17,40,0.04);
+  --shadow-4: 0px 8px 16px rgba(8,17,40,0.08), 0px 4px 8px rgba(8,17,40,0.06);
+  --shadow-5: 0px 16px 32px rgba(8,17,40,0.11), 0px 8px 16px rgba(8,17,40,0.07);
+}

@@ -1,0 +1,27 @@
+/* ============================================================
+   Arrow DS — Dimensão 08 Iconografia (DNA materializado)
+   Fonte: apps/arrow-docs/fundamentos/08-iconography.md (verbatim).
+   Os SVGs já vivem no Icon; aqui ficam os TOKENS que faltavam:
+   tamanhos (--icon-size-*) e cores semânticas (--icon-color-*).
+
+   Nota: o Fundamento 08 chama as cores neutras de `color.text.*`,
+   mas o token real (Dimensão 01) é `--color-content-*` — é pra ele
+   que apontamos. Apenas 4 tamanhos: 16/20/24/32.
+   ============================================================ */
+:root {
+  /* Tamanhos (derivados da Dimensão 03 Espaçamento) */
+  --icon-size-compact:     16px;
+  --icon-size-default:     20px;  /* padrão de 90% dos casos */
+  --icon-size-comfortable: 24px;
+  --icon-size-prominent:   32px;
+
+  /* Cores semânticas (aliases p/ os tokens da Dimensão 01) */
+  --icon-color-neutral-primary:   var(--color-content-primary);
+  --icon-color-neutral-secondary: var(--color-content-secondary);
+  --icon-color-neutral-tertiary:  var(--color-content-tertiary);
+  --icon-color-action-primary:    var(--color-action-primary);
+  --icon-color-feedback-success:  var(--color-feedback-success);
+  --icon-color-feedback-error:    var(--color-feedback-error);
+  --icon-color-feedback-warning:  var(--color-feedback-warning);
+  --icon-color-surface-inverse:   var(--color-content-inverted);
+}

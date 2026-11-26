@@ -1,0 +1,45 @@
+/* ============================================================
+   Arrow DS — Dimensão 04 Forma (DNA materializado)
+   Fonte: apps/arrow-docs/fundamentos/04-shape.md (verbatim).
+   Âncora 8px (radius-8). radius-full é EXCLUSIVO de feedback.pill
+   (nunca em botões/containers).
+   ============================================================ */
+:root {
+  --radius-base: 8px;
+
+  /* Primitivos */
+  --radius-0:    0px;
+  --radius-2:    2px;
+  --radius-4:    4px;
+  --radius-6:    6px;
+  --radius-8:    8px;
+  --radius-10:   10px;
+  --radius-12:   12px;
+  --radius-16:   16px;
+  --radius-20:   20px;
+  --radius-24:   24px;
+  --radius-28:   28px;
+  --radius-full: 999px;
+
+  /* shape.interactive — elementos que o usuário aciona */
+  --shape-interactive-sm:   var(--radius-6);    /* 6px   — checkbox, radio */
+  --shape-interactive-md:   var(--radius-8);    /* 8px   — âncora: botão, input, select */
+  --shape-interactive-lg:   var(--radius-10);   /* 10px  — botão grande / hero CTA */
+  --shape-interactive-pill: var(--radius-full); /* 999px — switch (trilha + bolinha) */
+
+  /* shape.container — superfícies que contêm conteúdo */
+  --shape-container-sm: var(--radius-8);   /* 8px  — tooltip, popover, menu */
+  --shape-container-md: var(--radius-12);  /* 12px — card, painel, banner, tabela */
+  --shape-container-lg: var(--radius-16);  /* 16px — modal, drawer */
+  --shape-container-xl: var(--radius-20);  /* 20px — card hero, onboarding */
+
+  /* shape.feedback — comunicação de estado/identidade */
+  --shape-feedback-sm:   var(--radius-4);    /* 4px   — tag inline, status em tabela */
+  --shape-feedback-md:   var(--radius-8);    /* 8px   — alert, banner */
+  --shape-feedback-pill: var(--radius-full); /* 999px — badge, chip, status pill */
+
+  /* shape.structural — estrutura de página (forma quase desaparece) */
+  --shape-structural-none: var(--radius-0);  /* 0px — linhas de tabela, divisores */
+  --shape-structural-sm:   var(--radius-4);  /* 4px — progress bar, skeleton, scrollbar */
+  --shape-structural-md:   var(--radius-8);  /* 8px — área de upload, seção destacada */
+}

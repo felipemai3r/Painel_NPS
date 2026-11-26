@@ -1,0 +1,107 @@
+/* ============================================================
+   Arrow DS — Dimensão 06 Movimento (DNA materializado)
+   Fonte: apps/arrow-docs/fundamentos/06-motion.md (verbatim).
+   Centro de gravidade 200ms; teto 500ms. `transition: all` não
+   existe — toda classe declara as propriedades explicitamente.
+   Entrada (200ms) é mais lenta que saída (150ms): assimetria imutável.
+   ============================================================ */
+:root {
+  /* Primitivos de duração */
+  --duration-0:   0ms;
+  --duration-75:  75ms;
+  --duration-150: 150ms;
+  --duration-200: 200ms;
+  --duration-300: 300ms;
+  --duration-400: 400ms;
+  --duration-500: 500ms;
+
+  /* motion.duration.interaction */
+  --motion-duration-interaction-fast:        var(--duration-75);
+  --motion-duration-interaction-base:        var(--duration-150);
+  --motion-duration-interaction-comfortable: var(--duration-200);
+
+  /* motion.duration.transition (enter mais lento que exit) */
+  --motion-duration-transition-enter:  var(--duration-200);
+  --motion-duration-transition-exit:   var(--duration-150);
+  --motion-duration-transition-layout: var(--duration-300);
+  --motion-duration-transition-page:   var(--duration-300);
+
+  /* motion.duration.expressive */
+  --motion-duration-expressive-feedback:    var(--duration-400);
+  --motion-duration-expressive-celebration: var(--duration-500);
+
+  /* motion.easing */
+  --motion-easing-productive: cubic-bezier(0.2, 0, 0, 1);
+  --motion-easing-enter:      cubic-bezier(0, 0, 0.2, 1);
+  --motion-easing-exit:       cubic-bezier(0.4, 0, 1, 1);
+  --motion-easing-expressive: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Padrões (motion.pattern.*) ---------- */
+/* Feedback — utilitário, cotidiano */
+.motion-feedback-hover {
+  transition-property: background-color, border-color;
+  transition-duration: var(--motion-duration-interaction-fast);
+  transition-timing-function: var(--motion-easing-productive);
+}
+.motion-feedback-press {
+  transition-property: transform, background-color;
+  transition-duration: var(--motion-duration-interaction-fast);
+  transition-timing-function: var(--motion-easing-productive);
+}
+.motion-feedback-focus {
+  transition-property: outline, box-shadow;
+  transition-duration: var(--motion-duration-interaction-base);
+  transition-timing-function: var(--motion-easing-productive);
+}
+.motion-feedback-toggle {
+  transition-property: background-color, transform;
+  transition-duration: var(--motion-duration-interaction-base);
+  transition-timing-function: var(--motion-easing-productive);
+}
+
+/* Expressivo — momentos de significado */
+@keyframes motion-success {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes motion-error-shake {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-6px); }
+  40%  { transform: translateX(6px); }
+  60%  { transform: translateX(-4px); }
+  80%  { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+@keyframes motion-celebration {
+  from { opacity: 0; transform: scale(0.6) translateY(16px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---------- prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .motion-feedback-hover,
+  .motion-feedback-press,
+  .motion-feedback-focus,
+  .motion-feedback-toggle {
+    transition-duration: 0ms;
+  }
+  .motion-enter-fade,
+  .motion-enter-slide-up,
+  .motion-enter-slide-down,
+  .motion-enter-scale,
+  .motion-exit-fade,
+  .motion-exit-slide-up,
+  .motion-exit-slide-down,
+  .motion-exit-scale {
+    transition-property: opacity;
+    transition-duration: 75ms;
+    transform: none !important;
+  }
+  .motion-expressive-success,
+  .motion-expressive-error,
+  .motion-expressive-celebration {
+    animation: none;
+    transition: none;
+  }
+}

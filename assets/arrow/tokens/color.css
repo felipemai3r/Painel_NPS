@@ -1,0 +1,255 @@
+/* ============================================================
+   Arrow DS — Dimensão 01 Cor (DNA materializado)
+   Fonte: apps/arrow-docs/fundamentos/01-colors.md (verbatim).
+   Primitivos → semânticos → dark mode. Componentes consomem
+   APENAS os semânticos (nunca primitivo/hex solto).
+
+   Dark mode: o bloco abaixo dispara em `.dark` (classe que o
+   VitePress aplica no <html>) e em `[data-theme="dark"]`
+   (portátil p/ apps consumidores).
+   ============================================================ */
+:root {
+  /* ---------- Primitivos ---------- */
+  /* Midnight Neutral */
+  --primitive-midnight-0:   #FFFFFF;
+  --primitive-midnight-50:  #F8F8F9;
+  --primitive-midnight-100: #EDEEF0;
+  --primitive-midnight-200: #DCDCE1;
+  --primitive-midnight-300: #BFC0C8;
+  --primitive-midnight-400: #9B9DA9;
+  --primitive-midnight-500: #737686;
+  --primitive-midnight-600: #505468;
+  --primitive-midnight-700: #33384E;
+  --primitive-midnight-800: #1B2339;
+  --primitive-midnight-900: #081128;
+
+  /* Blizzard Blue */
+  --primitive-blizzard-50:  #EAF9FD;
+  --primitive-blizzard-100: #D1F4FD;
+  --primitive-blizzard-200: #A7EAFB;
+  --primitive-blizzard-300: #4FD1EC;
+  --primitive-blizzard-400: #00B2D7;
+  --primitive-blizzard-500: #0092BE;
+  --primitive-blizzard-600: #007198;
+  --primitive-blizzard-700: #005677;
+  --primitive-blizzard-800: #003C55;
+  --primitive-blizzard-900: #002738;
+
+  /* Gulf Blue */
+  --primitive-gulf-50:  #F7F6FB;
+  --primitive-gulf-100: #E9E7F2;
+  --primitive-gulf-200: #D5D2E7;
+  --primitive-gulf-300: #B7B2D4;
+  --primitive-gulf-400: #918BB9;
+  --primitive-gulf-500: #6B679E;
+  --primitive-gulf-600: #494783;
+  --primitive-gulf-700: #2B2E6B;
+  --primitive-gulf-800: #121D59;
+  --primitive-gulf-900: #051244;
+
+  /* Merino Beige */
+  --primitive-merino-50:  #FEFCF7;
+  --primitive-merino-100: #F1EDE1;
+  --primitive-merino-200: #DCD4BA;
+  --primitive-merino-300: #C0B691;
+  --primitive-merino-400: #A4996C;
+  --primitive-merino-500: #877C4C;
+  --primitive-merino-600: #6A6135;
+  --primitive-merino-700: #4E4721;
+  --primitive-merino-800: #363112;
+  --primitive-merino-900: #242007;
+
+  /* Bloom Red */
+  --primitive-red-50:  #FFF3F1;
+  --primitive-red-100: #FFE2DE;
+  --primitive-red-200: #FFC6BF;
+  --primitive-red-300: #FF9D94;
+  --primitive-red-400: #FB6965;
+  --primitive-red-500: #D2082D;
+  --primitive-red-600: #AC001B;
+  --primitive-red-700: #87000F;
+  --primitive-red-800: #640003;
+  --primitive-red-900: #430000;
+
+  /* Orange Sunset */
+  --primitive-orange-50:  #FFF4EC;
+  --primitive-orange-100: #FFE5D5;
+  --primitive-orange-200: #FFCBAE;
+  --primitive-orange-300: #FCA779;
+  --primitive-orange-400: #ED8143;
+  --primitive-orange-500: #E56307;
+  --primitive-orange-600: #BB4900;
+  --primitive-orange-700: #923400;
+  --primitive-orange-800: #692200;
+  --primitive-orange-900: #441500;
+
+  /* Mint Green */
+  --primitive-green-50:  #F2F9ED;
+  --primitive-green-100: #E0F0D7;
+  --primitive-green-200: #C2E0B1;
+  --primitive-green-300: #97C97E;
+  --primitive-green-400: #66AF47;
+  --primitive-green-500: #349E06;
+  --primitive-green-600: #137C00;
+  --primitive-green-700: #005E00;
+  --primitive-green-800: #004200;
+  --primitive-green-900: #092800;
+
+  /* Petal Pink */
+  --primitive-pink-50:  #FFF3FA;
+  --primitive-pink-100: #FFE3F4;
+  --primitive-pink-200: #FBC9E6;
+  --primitive-pink-300: #F5A1D5;
+  --primitive-pink-400: #EA6ABE;
+  --primitive-pink-500: #C40795;
+  --primitive-pink-600: #A10078;
+  --primitive-pink-700: #7E005C;
+  --primitive-pink-800: #5D0043;
+  --primitive-pink-900: #3D002C;
+
+  /* Butter Yellow */
+  --primitive-yellow-50:  #FDF9EF;
+  --primitive-yellow-100: #F9F0D8;
+  --primitive-yellow-200: #F6E4AF;
+  --primitive-yellow-300: #F2D97C;
+  --primitive-yellow-400: #ECCE24;
+  --primitive-yellow-500: #B09707;
+  --primitive-yellow-600: #8C7900;
+  --primitive-yellow-700: #6F6000;
+  --primitive-yellow-800: #544800;
+  --primitive-yellow-900: #3F3607;
+
+  /* ---------- Semânticos ---------- */
+  /* Surface */
+  --color-surface-base:     var(--primitive-midnight-0);
+  --color-surface-subtle:   var(--primitive-midnight-50);
+  --color-surface-raised:   var(--primitive-midnight-100);
+  --color-surface-overlay:  var(--primitive-midnight-200);
+  --color-surface-inverted: var(--primitive-midnight-900);
+  --color-surface-warm:     var(--primitive-merino-50);
+
+  /* Content */
+  --color-content-primary:   var(--primitive-midnight-900);
+  --color-content-secondary: var(--primitive-midnight-600);
+  --color-content-tertiary:  var(--primitive-midnight-500);
+  --color-content-disabled:  var(--primitive-midnight-300);
+  --color-content-inverted:  var(--primitive-midnight-0);
+  --color-content-accent:    var(--primitive-blizzard-500);
+
+  /* Border */
+  --color-border-default: var(--primitive-midnight-200);
+  --color-border-strong:  var(--primitive-midnight-300);
+  --color-border-accent:  var(--primitive-blizzard-500);
+  --color-border-error:   var(--primitive-red-500);
+
+  /* Action */
+  --color-action-primary:  var(--primitive-blizzard-500);
+  --color-action-hover:    var(--primitive-blizzard-600);
+  --color-action-pressed:  var(--primitive-blizzard-700);
+  --color-action-subtle:   var(--primitive-blizzard-200);
+  --color-action-surface:  var(--primitive-blizzard-100);
+  --color-action-disabled: var(--primitive-midnight-200);
+
+  /* Feedback — Erro */
+  --color-feedback-error:         var(--primitive-red-500);
+  --color-feedback-error-hover:   var(--primitive-red-600);
+  --color-feedback-error-surface: var(--primitive-red-100);
+  --color-feedback-error-border:  var(--primitive-red-500);
+  --color-feedback-error-content: var(--primitive-red-700);
+
+  /* Feedback — Sucesso */
+  --color-feedback-success:         var(--primitive-green-500);
+  --color-feedback-success-surface: var(--primitive-green-100);
+  --color-feedback-success-border:  var(--primitive-green-500);
+  --color-feedback-success-content: var(--primitive-green-700);
+
+  /* Feedback — Aviso */
+  --color-feedback-warning:         var(--primitive-yellow-500);
+  --color-feedback-warning-surface: var(--primitive-yellow-100);
+  --color-feedback-warning-border:  var(--primitive-yellow-500);
+  --color-feedback-warning-content: var(--primitive-yellow-700);
+
+  /* Feedback — Premium */
+  --color-feedback-premium:         var(--primitive-orange-500);
+  --color-feedback-premium-surface: var(--primitive-orange-100);
+  --color-feedback-premium-border:  var(--primitive-orange-500);
+  --color-feedback-premium-content: var(--primitive-orange-700);
+
+  /* Feedback — Badge */
+  --color-feedback-badge:         var(--primitive-pink-500);
+  --color-feedback-badge-surface: var(--primitive-pink-100);
+  --color-feedback-badge-border:  var(--primitive-pink-500);
+  --color-feedback-badge-content: var(--primitive-pink-700);
+
+  /* States */
+  --color-state-hover-neutral:    var(--primitive-midnight-100);
+  --color-state-hover-accent:     var(--primitive-blizzard-100);
+  --color-state-hover-error:      var(--primitive-red-50);
+  --color-state-pressed-accent:   var(--primitive-blizzard-700);
+  --color-state-focus-ring:       var(--primitive-blizzard-200);
+  --color-state-focus-ring-error: var(--primitive-pink-200);
+  --color-state-disabled-surface: var(--primitive-midnight-50);
+  --color-state-disabled-content: var(--primitive-midnight-300);
+
+  /* Brand */
+  --color-brand-midnight: var(--primitive-midnight-900);
+  --color-brand-blizzard: var(--primitive-blizzard-200);
+  --color-brand-gulf:     var(--primitive-gulf-800);
+  --color-brand-merino:   var(--primitive-merino-100);
+}
+
+/* ---------- Dark mode (inversão semântica) ---------- */
+.dark,
+[data-theme="dark"] {
+  --color-surface-base:     var(--primitive-midnight-900);
+  --color-surface-subtle:   var(--primitive-midnight-800);
+  --color-surface-raised:   var(--primitive-midnight-700);
+  --color-surface-overlay:  var(--primitive-midnight-600);
+  --color-surface-inverted: var(--primitive-midnight-0);
+  --color-surface-warm:     var(--primitive-midnight-800);
+
+  --color-content-primary:   var(--primitive-midnight-50);
+  --color-content-secondary: var(--primitive-midnight-200);
+  --color-content-tertiary:  var(--primitive-midnight-300);
+  --color-content-disabled:  var(--primitive-midnight-600);
+  --color-content-inverted:  var(--primitive-midnight-900);
+  --color-content-accent:    var(--primitive-blizzard-400);
+
+  --color-border-default: var(--primitive-midnight-700);
+  --color-border-strong:  var(--primitive-midnight-600);
+  --color-border-accent:  var(--primitive-blizzard-400);
+  --color-border-error:   var(--primitive-red-400);
+
+  --color-action-primary:  var(--primitive-blizzard-400);
+  --color-action-hover:    var(--primitive-blizzard-300);
+  --color-action-pressed:  var(--primitive-blizzard-500);
+  --color-action-subtle:   var(--primitive-blizzard-800);
+  --color-action-surface:  var(--primitive-blizzard-900);
+  --color-action-disabled: var(--primitive-midnight-700);
+
+  --color-feedback-error:         var(--primitive-red-400);
+  --color-feedback-error-surface: var(--primitive-red-900);
+  --color-feedback-error-content: var(--primitive-red-200);
+
+  --color-feedback-success:         var(--primitive-green-400);
+  --color-feedback-success-surface: var(--primitive-green-900);
+  --color-feedback-success-content: var(--primitive-green-200);
+
+  --color-feedback-warning:         var(--primitive-yellow-400);
+  --color-feedback-warning-surface: var(--primitive-yellow-900);
+  --color-feedback-warning-content: var(--primitive-yellow-200);
+
+  --color-feedback-premium:         var(--primitive-orange-400);
+  --color-feedback-premium-surface: var(--primitive-orange-900);
+  --color-feedback-premium-content: var(--primitive-orange-200);
+
+  --color-feedback-badge:         var(--primitive-pink-400);
+  --color-feedback-badge-surface: var(--primitive-pink-900);
+  --color-feedback-badge-content: var(--primitive-pink-200);
+
+  --color-state-hover-neutral:    var(--primitive-midnight-800);
+  --color-state-hover-accent:     var(--primitive-blizzard-900);
+  --color-state-focus-ring:       var(--primitive-blizzard-400);
+  --color-state-disabled-surface: var(--primitive-midnight-800);
+  --color-state-disabled-content: var(--primitive-midnight-600);
+}

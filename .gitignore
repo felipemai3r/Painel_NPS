@@ -1,0 +1,5 @@
+# Dados reais de clientes — não publicar (o Pages é público)
+dados/exemplo.json
+__pycache__/
+*.pyc
+.DS_Store
