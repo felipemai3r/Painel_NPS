@@ -260,6 +260,24 @@
         <div class="viz__tabela-wrap" id="gr-tabela" hidden></div>
       </section>
 
+      <!-- Resumo por motivo: o que está acontecendo, antes do caso a caso -->
+      <section class="secao" id="secao-resumo-motivos" aria-labelledby="t-rm">
+        <div class="secao__cab">
+          <div>
+            <p class="secao__eyebrow"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>Resumo</p>
+            <h2 class="secao__titulo" id="t-rm">Por que os clientes estão insatisfeitos</h2>
+            <p class="secao__sub" id="rm-sub">Detratores e neutros do recorte agrupados por motivo, com quantidade, MRR e peso de cada um.</p>
+          </div>
+          <div class="secao__ferr">
+            <div class="seg" id="rm-ordem" role="group" aria-label="Ordenar motivos por">
+              <button class="seg__btn" type="button" data-ordem="n" aria-pressed="true">Mais casos</button>
+              <button class="seg__btn" type="button" data-ordem="mrr" aria-pressed="false">Maior MRR</button>
+            </div>
+          </div>
+        </div>
+        <div class="tabela-card" id="resumo-motivos"></div>
+      </section>
+
       <!-- Seção 1 -->
       <section class="secao" id="secao-diagnostico" aria-labelledby="t-s1">
         <div class="secao__cab">
@@ -276,6 +294,7 @@
             </label>
           </div>
         </div>
+        <div class="rm-ativo" id="rm-ativo" role="status" aria-live="polite" hidden></div>
         <div class="tabela-card">
           <div class="top-scroll" id="top-scroll" aria-hidden="true"><div id="top-scroll-inner"></div></div>
           <div class="tabela-scroll" id="tabela-scroll" tabindex="0" role="region" aria-labelledby="t-s1" aria-describedby="tabela-dica">

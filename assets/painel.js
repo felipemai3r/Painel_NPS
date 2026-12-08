@@ -41,8 +41,12 @@
     abertos: {},
     agrupar: 'mes',
     dvLimite: 50,
-    mtLimite: 12
+    mtLimite: 12,
+    rmLimite: 10,
+    rmOrdem: 'n',
+    rmSel: null // chave do motivo clicado no resumo; filtra só a tabela de diagnóstico
   };
+  var RM_LIMITE_INICIAL = 10;
 
   /* ------------------------------------------------------------------
      Utilidades
@@ -686,6 +690,7 @@
   }
 
   function limpar() {
+    S.rmSel = null;
     S.f = { de: S.limites.min || '', ate: S.limites.max || '', cat: null, categoria: '', status: '', cs: '', tipo: '', plano: '', jira: '', busca: '' };
     $('aviso-periodo').hidden = true;
     sincronizarControles();
@@ -743,6 +748,7 @@
     marcarControles();
     renderTotais();
     renderGraficos();
+    renderResumoMotivos();
     renderTabela();
     renderMotivos();
   }
@@ -1019,6 +1025,163 @@
         return '<tr><th scope="row">' + esc(p.rotLongo) + '</th><td class="num">' + fmtInt(p.d) + '</td><td class="num">' + fmtInt(p.n) + '</td><td class="num">' + fmtInt(p.p) +
           '</td><td class="num">' + fmtInt(p.total) + '</td><td class="num">' + (p.nps == null ? '—' : (p.nps > 0 ? '+' : '') + p.nps) + '</td><td class="num">' + fmtMoeda(p.mrr, true) + '</td></tr>';
       }).join('') + '</tbody></table>';
+  }
+
+  /* ---------- Resumo por motivo (acima do caso a caso) ---------- */
+
+  /**
+   * Um motivo por caso, para os percentuais somarem 100%:
+   * motivo do agente → motivo sugerido pelo agente → 1ª tag do CS → sem motivo.
+   * Casos "sem crítica" ficam num grupo próprio. Promotores não entram.
+   */
+  var RM_SEM_CRITICA = '__sem_critica', RM_SEM_MOTIVO = '__sem_motivo';
+  function motivoDoCaso(c, idx) {
+    if (c.semCritica) return { k: RM_SEM_CRITICA, nome: 'Comentário sem crítica', fonte: 'especial' };
+    var nome = c.motivoSense, fonte = 'agente';
+    if (!nome && c.sugerida) { nome = c.sugerida; fonte = 'sugerido'; }
+    if (!nome && c.tagCS) { nome = str(c.tagCS.split('|')[0]); fonte = 'cs'; }
+    var k = nome ? normMotivo(nome) : '';
+    if (!k) return { k: RM_SEM_MOTIVO, nome: 'Ainda sem motivo classificado', fonte: 'especial' };
+    var ref = idx[k];
+    return { k: (fonte === 'sugerido' ? 'sug:' : '') + k, nome: ref ? ref.nome : nome, grupo: ref ? ref.grupo : (fonte === 'sugerido' ? c.categoria : null), fonte: fonte };
+  }
+
+  function resumoMotivos(L, idx) {
+    var mapa = {}, tot = { n: 0, d: 0, ne: 0, mrr: 0, agente: 0, sugerido: 0, cs: 0, especial: 0 }, promotores = 0;
+    L.forEach(function (c) {
+      if (c.cat !== 'detrator' && c.cat !== 'neutro') { if (c.cat === 'promotor') promotores++; return; }
+      var m = motivoDoCaso(c, idx);
+      var it = mapa[m.k] || (mapa[m.k] = { k: m.k, nome: m.nome, grupo: m.grupo || null, sugerido: m.fonte === 'sugerido', especial: m.fonte === 'especial', n: 0, d: 0, ne: 0, mrr: 0 });
+      var mrr = c.recorrente === false || c.mrr == null ? 0 : c.mrr;
+      it.n++; it.mrr += mrr; if (c.cat === 'detrator') it.d++; else it.ne++;
+      tot.n++; tot.mrr += mrr; if (c.cat === 'detrator') tot.d++; else tot.ne++;
+      tot[m.fonte]++;
+    });
+    var campo = S.rmOrdem === 'mrr' ? 'mrr' : 'n', outro = campo === 'mrr' ? 'n' : 'mrr';
+    var itens = Object.keys(mapa).map(function (k) { return mapa[k]; }).sort(function (a, b) {
+      return (a.especial - b.especial) || (b[campo] - a[campo]) || (b[outro] - a[outro]) || a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+    return { itens: itens, tot: tot, promotores: promotores };
+  }
+
+  function barraPct(p, cls) {
+    return '<span class="rm-pct"><span class="rm-barra' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><span style="width:' + (p > 0 ? Math.max(1.5, p * 100) : 0).toFixed(1) + '%"></span></span>' +
+      '<span class="rm-pct__v">' + fmtPct(p) + '</span></span>';
+  }
+
+  /** Casos da tabela de diagnóstico: o recorte inteiro ou, com um motivo selecionado, só detratores/neutros desse motivo. */
+  function casosTabela() {
+    if (!S.rmSel) return S.filtrados;
+    var idx = S.motivosIdx || {};
+    return S.filtrados.filter(function (c) {
+      return (c.cat === 'detrator' || c.cat === 'neutro') && motivoDoCaso(c, idx).k === S.rmSel;
+    });
+  }
+
+  function nomeMotivoSel() {
+    var idx = S.motivosIdx || {}, nome = '';
+    S.filtrados.some(function (c) {
+      if (c.cat !== 'detrator' && c.cat !== 'neutro') return false;
+      var m = motivoDoCaso(c, idx);
+      if (m.k !== S.rmSel) return false;
+      nome = m.nome; return true;
+    });
+    return nome;
+  }
+
+  /** Seleciona (ou desmarca, se for o mesmo) um motivo do resumo e filtra a tabela de diagnóstico. */
+  function alternarMotivo(k, rolar) {
+    S.rmSel = (!k || S.rmSel === k) ? null : k;
+    renderResumoMotivos();
+    renderTabela();
+    if (S.rmSel) {
+      var linhas = document.querySelectorAll('#resumo-motivos tr[data-rm]');
+      for (var i = 0; i < linhas.length; i++) {
+        if (linhas[i].getAttribute('data-rm') === S.rmSel) { linhas[i].focus({ preventScroll: true }); break; }
+      }
+      if (rolar) {
+        var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        $('secao-diagnostico').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  function renderResumoMotivos() {
+    var box = $('resumo-motivos');
+    Array.prototype.forEach.call(document.querySelectorAll('#rm-ordem .seg__btn'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-ordem') === S.rmOrdem ? 'true' : 'false');
+    });
+    var R = resumoMotivos(S.filtrados, S.motivosIdx || {});
+    var T = R.tot;
+    // a seleção só vale enquanto a linha existir no resumo (filtros mudaram → limpa)
+    if (S.rmSel && !R.itens.some(function (it) { return it.k === S.rmSel; })) S.rmSel = null;
+    if (!T.n) {
+      $('rm-sub').textContent = 'Detratores e neutros do recorte agrupados por motivo, com quantidade, MRR e peso de cada um.';
+      box.innerHTML = '<div class="vazio">' + icone('inbox-01', 'ic--lg') +
+        '<p class="vazio__titulo">Nenhum detrator ou neutro neste recorte.</p>' +
+        '<p>O resumo por motivo só considera detratores e neutros' + (R.promotores ? ' (' + plural(R.promotores, 'promotor ficou de fora', 'promotores ficaram de fora') + ')' : '') +
+        '. Amplie o período ou troque a categoria NPS.</p></div>';
+      return;
+    }
+    // Destaque em linguagem simples: o principal motivo e o de maior MRR
+    var reais = R.itens.filter(function (it) { return !it.especial; });
+    var topN = reais.slice().sort(function (a, b) { return b.n - a.n || b.mrr - a.mrr; })[0];
+    var topM = reais.slice().sort(function (a, b) { return b.mrr - a.mrr || b.n - a.n; })[0];
+    var destaque = '';
+    if (topN) {
+      destaque = 'Principal motivo: <strong>' + esc(topN.nome) + '</strong>, com ' + plural(topN.n, 'caso', 'casos') + ' (' + fmtPct(topN.n / T.n) + ')';
+      if (topM && topM !== topN && topM.mrr > 0) destaque += '. Maior MRR em risco: <strong>' + esc(topM.nome) + '</strong>, ' + fmtMoeda(topM.mrr, true) + (T.mrr ? ' (' + fmtPct(topM.mrr / T.mrr) + ')' : '');
+      else if (topN.mrr > 0 && T.mrr) destaque += ' e ' + fmtMoeda(topN.mrr, true) + ' de MRR (' + fmtPct(topN.mrr / T.mrr) + ')';
+      destaque += '.';
+    }
+    var sub = plural(T.n, 'caso', 'casos') + ' (' + plural(T.d, 'detrator', 'detratores') + ' · ' + plural(T.ne, 'neutro', 'neutros') + ') em ' +
+      plural(reais.length, 'motivo', 'motivos') + '. Segue os filtros da página' + (R.promotores ? '; promotores não entram' : '') + '. Clique num motivo para ver só os casos dele no diagnóstico abaixo.';
+    $('rm-sub').textContent = sub;
+
+    // primeiros S.rmLimite + o motivo selecionado (mesmo além do limite) + as linhas especiais, na ordem original
+    var vis = R.itens.filter(function (it, i) { return i < S.rmLimite || it.k === S.rmSel || it.especial; });
+    var linhas = vis.map(function (it) {
+      var nome = '<span class="rm-nome">' + esc(it.nome) + (it.sugerido ? ' ' + badge('sugerido', 'warning', { variant: 'outline', title: 'Motivo proposto pelo agente — aguarda aprovação humana' }) : '') + '</span>' +
+        (it.grupo ? '<small class="rm-grupo">' + esc(it.grupo) + '</small>' : '');
+      var sel = it.k === S.rmSel;
+      return '<tr class="rm-clicavel' + (it.especial ? ' rm-especial' : '') + (sel ? ' is-sel' : '') + '" data-rm="' + esc(it.k) + '" tabindex="0"' + (sel ? ' aria-current="true"' : '') +
+        ' title="' + (sel ? 'Clique para voltar a mostrar todos os casos' : 'Clique para ver só os casos deste motivo no diagnóstico') + '">' +
+        '<th scope="row" class="rm-c-motivo">' + nome + (sel ? '<span class="sr-only"> (selecionado: o diagnóstico abaixo mostra só este motivo)</span>' : '') + '</th>' +
+        '<td class="num rm-c-n"><strong>' + fmtInt(it.n) + '</strong><small class="rm-split">' + fmtInt(it.d) + ' D · ' + fmtInt(it.ne) + ' N</small></td>' +
+        '<td class="rm-c-pct">' + barraPct(it.n / T.n) + '</td>' +
+        '<td class="num rm-c-mrr">' + fmtMoeda(it.mrr, true) + '</td>' +
+        '<td class="rm-c-pct">' + barraPct(T.mrr ? it.mrr / T.mrr : 0, 'rm-barra--mrr') + '</td></tr>';
+    }).join('');
+    var nReais = reais.length, ocultos = nReais - vis.filter(function (it) { return !it.especial; }).length;
+    var mais = ocultos > 0
+      ? '<button type="button" class="arrow-btn mais-linhas rm-mais" id="rm-mais" data-variant="secondary" data-tone="accent" data-size="sm">Mostrar todos os motivos (' + fmtInt(ocultos) + ' restantes)</button>'
+      : (S.rmLimite > RM_LIMITE_INICIAL && nReais > RM_LIMITE_INICIAL
+        ? '<button type="button" class="arrow-btn mais-linhas rm-mais" id="rm-menos" data-variant="ghost" data-tone="accent" data-size="sm">Mostrar só os principais</button>' : '');
+
+    var fontes = [];
+    if (T.agente) fontes.push(plural(T.agente, 'caso classificado pelo agente', 'casos classificados pelo agente'));
+    if (T.sugerido) fontes.push(fmtInt(T.sugerido) + ' com motivo sugerido (aguarda aprovação)');
+    if (T.cs) fontes.push(fmtInt(T.cs) + ' pela tag do CS (ainda sem diagnóstico do agente)');
+    if (T.especial) fontes.push(fmtInt(T.especial) + ' sem motivo ou sem crítica');
+
+    box.innerHTML = (destaque ? '<p class="rm-destaque">' + icone('information-circle-contained') + '<span>' + destaque + '</span></p>' : '') +
+      '<div class="rm-scroll"><table class="tabela rm-tabela">' +
+      '<caption class="sr-only">Detratores e neutros por motivo: quantidade de casos, percentual dos casos, MRR em risco e percentual do MRR.</caption>' +
+      '<thead><tr><th scope="col">Motivo<span class="th-sub">Grupo (categoria)</span></th>' +
+      '<th scope="col" class="num"' + (S.rmOrdem === 'n' ? ' aria-sort="descending"' : '') + '>Casos<span class="th-sub">Detr. · Neutros</span></th>' +
+      '<th scope="col">% dos casos</th>' +
+      '<th scope="col" class="num"' + (S.rmOrdem === 'mrr' ? ' aria-sort="descending"' : '') + '>MRR em risco<span class="th-sub">Soma das mensalidades</span></th>' +
+      '<th scope="col">% do MRR</th></tr></thead>' +
+      '<tbody>' + linhas + '</tbody>' +
+      '<tfoot><tr><th scope="row">Total</th><td class="num"><strong>' + fmtInt(T.n) + '</strong><small class="rm-split">' + fmtInt(T.d) + ' D · ' + fmtInt(T.ne) + ' N</small></td>' +
+      '<td class="num">100%</td><td class="num"><strong>' + fmtMoeda(T.mrr, true) + '</strong></td><td class="num">' + (T.mrr ? '100%' : '—') + '</td></tr></tfoot>' +
+      '</table></div>' +
+      '<div class="rm-rodape">' + mais + '<p class="rm-nota">Um motivo por caso: o do agente; sem ele, o sugerido pelo agente; sem ele, a 1ª tag do CS. ' +
+      esc(fontes.join(' · ')) + '. MRR sem Lite/Starter, mesma regra do KPI.</p></div>';
+
+    var bm = $('rm-mais'), bn = $('rm-menos');
+    if (bm) bm.addEventListener('click', function () { S.rmLimite = 999; renderResumoMotivos(); });
+    if (bn) bn.addEventListener('click', function () { S.rmLimite = RM_LIMITE_INICIAL; renderResumoMotivos(); });
   }
 
   /* ---------- Motivos do SenseData (2º nível) ---------- */
@@ -1482,7 +1645,16 @@
 
   function renderTabela() {
     renderCabecalho();
-    var L = S.filtrados;
+    var L = casosTabela();
+    var ban = $('rm-ativo');
+    if (S.rmSel) {
+      ban.innerHTML = badge('Filtro do resumo', 'neutral', { variant: 'soft' }) +
+        '<span class="rm-ativo__txt">Mostrando só o motivo: <strong>' + esc(nomeMotivoSel()) + '</strong> (' + plural(L.length, 'caso', 'casos') + ')</span>' +
+        '<button type="button" class="arrow-btn" id="rm-ativo-limpar" data-variant="secondary" data-tone="neutral" data-size="sm" aria-label="Limpar o filtro de motivo e mostrar todos os casos">' + icone('x-01') + 'Limpar</button>';
+    } else {
+      ban.innerHTML = '';
+    }
+    ban.hidden = !S.rmSel;
     $('tabela-corpo').innerHTML = L.map(function (c) {
       return linhaHTML(c) + (S.abertos && S.abertos[c.id] ? detalheHTML(c) : '');
     }).join('');
@@ -1695,7 +1867,9 @@
   }
 
   function prepararImpressao() {
+    var casosTab = casosTabela();
     $('impressao-resumo').textContent = 'Recorte: ' + resumoFiltro() + ' · ' + plural(S.filtrados.length, 'caso', 'casos') +
+      (S.rmSel ? ' · Diagnóstico filtrado pelo motivo “' + nomeMotivoSel() + '” (' + plural(casosTab.length, 'caso', 'casos') + ')' : '') +
       ' · impresso em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   }
 
@@ -1834,6 +2008,32 @@
       S.agrupar = b.getAttribute('data-agrupar') === 'semana' ? 'semana' : 'mes';
       ls('set', K_AGRUPAR, S.agrupar);
       renderGraficos();
+    });
+    $('rm-ordem').addEventListener('click', function (e) {
+      var b = e.target.closest('.seg__btn');
+      if (!b) return;
+      S.rmOrdem = b.getAttribute('data-ordem') === 'mrr' ? 'mrr' : 'n';
+      renderResumoMotivos();
+    });
+    // clique/teclado nas linhas do resumo (a tabela é redesenhada via innerHTML, então delegação)
+    $('resumo-motivos').addEventListener('click', function (e) {
+      var tr = e.target.closest('tr[data-rm]');
+      if (!tr || !$('resumo-motivos').contains(tr)) return;
+      alternarMotivo(tr.getAttribute('data-rm'), true);
+    });
+    $('resumo-motivos').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var tr = e.target.closest('tr[data-rm]');
+      if (!tr || e.target !== tr) return;
+      e.preventDefault();
+      alternarMotivo(tr.getAttribute('data-rm'), true);
+    });
+    $('rm-ativo').addEventListener('click', function (e) {
+      if (!e.target.closest('#rm-ativo-limpar')) return;
+      alternarMotivo(null, false);
+      var h = $('t-s1');
+      h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: true });
     });
     $('gr-ver-tabela').addEventListener('click', function () {
       var t = $('gr-tabela'), abre = t.hidden;
